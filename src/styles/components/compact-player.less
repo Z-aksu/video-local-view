@@ -1,0 +1,142 @@
+// Both narrow windows and touch-first devices use this shell. Orientation never opens a desktop menu on a phone.
+.app-frame.compact-layout {
+  --compact-header: 56px;
+  --compact-gutter: 14px;
+  --video-gutter: 6px;
+  --compact-inset-start: max(var(--compact-gutter), env(safe-area-inset-left, 0px));
+  --compact-inset-end: max(var(--compact-gutter), env(safe-area-inset-right, 0px));
+  display: block;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  transition: none;
+
+  .main-panel { height: 100%; min-height: 0; overflow: auto; }
+  .breadcrumb, .topbar-note { display: none; }
+  .topbar {
+    flex: 0 0 auto;
+    min-height: calc(var(--compact-header) + env(safe-area-inset-top, 0px));
+    gap: 8px;
+    padding: env(safe-area-inset-top, 0px) var(--compact-inset-end) 0 var(--compact-inset-start);
+  }
+  .topbar-actions { flex: 0 0 auto; gap: 4px; }
+  .topbar-actions .snapshot-toggle, .topbar-actions .theme-trigger { min-width: 44px; min-height: 44px; }
+  .snapshot-message {
+    position: absolute;
+    top: calc(100% + 8px);
+    inset-inline-end: var(--compact-inset-end);
+    max-width: calc(100% - 2 * var(--compact-gutter));
+    padding: 8px 12px;
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--panel);
+    box-shadow: 0 4px 16px var(--shadow-soft);
+    white-space: normal;
+  }
+  .mobile-heading-group { display: flex; flex: 1; min-width: 0; align-items: center; gap: 10px; }
+  .mobile-heading-copy { display: grid; min-width: 0; gap: 2px; padding: 4px 0; }
+  .mobile-kicker { color: var(--accent-strong); font: var(--type-meta)/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+  .mobile-heading {
+    overflow: hidden;
+    margin: 0;
+    color: var(--text-strong);
+    font: 690 clamp(1rem, 5vw, 1.45rem)/1.2 var(--font-display);
+    letter-spacing: var(--display-tracking);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mobile-heading:focus { outline: none; }
+  .mobile-filename {
+    color: var(--text-secondary);
+    font: 550 .875rem/1.3 var(--font-body);
+    letter-spacing: normal;
+  }
+  .playback-topbar .theme-trigger > span, .playback-topbar .theme-chevron { display: none; }
+  .playback-topbar .theme-trigger { justify-content: center; padding-inline: 0; }
+  .mobile-back {
+    display: grid;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    padding: 0;
+    color: var(--accent-strong);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--button-bg);
+    cursor: pointer;
+  }
+  .mobile-back:active, .continue-video:active { background: var(--selected-bg); }
+  .mobile-back:focus-visible, .continue-video:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .mobile-back svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+
+  .sidebar-menu { padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--panel); }
+  .list-heading {
+    min-height: 55px;
+    gap: 10px;
+    margin: 0 var(--compact-inset-end) 0 var(--compact-inset-start);
+    padding: 0;
+    border-top: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .library-section-label { margin-inline-end: auto; color: var(--text-secondary); font-size: var(--type-emphasis); font-weight: 650; }
+  .refresh-button { width: 44px; height: 44px; border: 0; background: transparent; }
+  .refresh-button svg { width: 19px; }
+  .tree-scroll { padding-inline: var(--compact-inset-start) var(--compact-inset-end); }
+  .virtual-library-row { padding: 1px 0; border-bottom: 1px solid var(--line-soft); }
+  .folder-row, .video-row { gap: 12px; padding-inline: 8px; font-size: .9375rem; }
+  .folder-icon, .video-icon { flex-basis: 20px; width: 20px; }
+
+  .continue-video {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 11px;
+    min-height: 64px;
+    margin: 12px var(--compact-inset-end) 4px var(--compact-inset-start);
+    padding: 8px 11px;
+    color: var(--accent-strong);
+    border: 1px solid var(--accent-border);
+    border-radius: 12px;
+    background: var(--accent-soft);
+    text-align: start;
+    cursor: pointer;
+  }
+  .continue-icon { display: grid; flex: 0 0 36px; height: 36px; place-items: center; border: 1px solid var(--accent-border); border-radius: 9px; background: var(--panel); }
+  .continue-icon svg { width: 22px; fill: currentColor; }
+  .continue-copy { display: grid; min-width: 0; flex: 1; gap: 1px; }
+  .continue-copy strong { color: var(--text-strong); font-size: var(--type-emphasis); }
+  .continue-copy > span { overflow: hidden; color: var(--text-secondary); font-size: var(--type-label); text-overflow: ellipsis; white-space: nowrap; }
+  .continue-arrow { flex: 0 0 15px; width: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  .watch-view {
+    flex: 0 0 auto;
+    padding: var(--video-gutter) max(var(--video-gutter), env(safe-area-inset-right, 0px))
+      max(var(--video-gutter), env(safe-area-inset-bottom, 0px)) max(var(--video-gutter), env(safe-area-inset-left, 0px));
+  }
+  .player-stage {
+    width: 100%;
+    height: auto;
+    min-height: 166px;
+    max-height: max(166px, calc(100vh - var(--compact-header) - 2 * var(--video-gutter)));
+    max-height: max(166px, calc(100dvh - var(--compact-header) - env(safe-area-inset-top, 0px) - var(--video-gutter) - max(var(--video-gutter), env(safe-area-inset-bottom, 0px))));
+    border: 0;
+    border-radius: 6px;
+    box-shadow: none;
+    aspect-ratio: var(--media-ratio, 1.7778);
+  }
+  .art-player-mount { position: absolute; inset: 0; }
+  .art-player-mount .art-video-player:not(.mobile-web-fullscreen):not(.art-fullscreen):not(.art-fullscreen-web) {
+    --art-border-radius: 6px;
+    --art-state-size: 50px;
+    // Keep the center play target clear of the seek strip on short players.
+    .art-state { translate: 0 -18px; }
+  }
+  .art-video { object-fit: contain; }
+  .player-caption { display: none; }
+}
+
+@media (max-width: 390px) {
+  .app-frame.compact-layout .theme-trigger > span { display: none; }
+}

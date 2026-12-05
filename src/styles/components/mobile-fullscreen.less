@@ -1,0 +1,47 @@
+.mobile-fullscreen-button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mobile-fullscreen-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+.mobile-web-fullscreen-active,
+.mobile-web-fullscreen-active body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+// Lift the existing player above the sidebar without moving the playing video in the DOM.
+.mobile-web-fullscreen-active .main-panel { z-index: 10; }
+
+.art-player-mount .art-video-player.mobile-web-fullscreen {
+  --art-border-radius: 0;
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 80;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: #000;
+}
+
+.art-player-mount .art-video-player.mobile-rotated-fullscreen {
+  width: 100vh;
+  width: 100dvh;
+  height: 100vw;
+  transform: translateX(100vw) rotate(90deg);
+  transform-origin: top left;
+}
+
+.mobile-web-fullscreen .art-progress { touch-action: none; }

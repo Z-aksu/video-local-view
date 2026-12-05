@@ -64,8 +64,12 @@ test('every theme supplies all consumed CSS tokens', async () => {
   const switcherSource = await readFile(new URL('../src/styles/components/theme-switcher.less', import.meta.url), 'utf8')
   const playerSource = await readFile(new URL('../src/components/VideoPlayer.vue', import.meta.url), 'utf8')
   const lockStyle = await readFile(new URL('../src/styles/components/lock-screen.less', import.meta.url), 'utf8')
-  const usedTokens = new Set([...`${source}\n${switcherSource}\n${playerSource}\n${lockStyle}`.matchAll(/var\((--[a-z-]+)\)/g)].map((match) => match[1]))
-  for (const token of ['--preview-paper', '--preview-surface', '--preview-accent']) usedTokens.delete(token)
+  const compactStyle = await readFile(new URL('../src/styles/components/compact-player.less', import.meta.url), 'utf8')
+  const typography = await readFile(new URL('../src/styles/typography.less', import.meta.url), 'utf8')
+  const usedTokens = new Set([...`${source}\n${switcherSource}\n${playerSource}\n${lockStyle}\n${compactStyle}`.matchAll(/var\((--[a-z-]+)\)/g)].map((match) => match[1]))
+  for (const token of ['--preview-paper', '--preview-surface', '--preview-accent', '--tree-depth']) usedTokens.delete(token)
+  for (const [, token] of compactStyle.matchAll(/(--(?:compact|video)-[a-z-]+)\s*:/g)) usedTokens.delete(token)
+  for (const [, token] of typography.matchAll(/(--type-[a-z-]+)\s*:/g)) usedTokens.delete(token)
 
   assert.equal(new Set(themes.map((theme) => theme.id)).size, themes.length)
   for (const theme of themes) {
@@ -75,7 +79,7 @@ test('every theme supplies all consumed CSS tokens', async () => {
     const definedTokens = new Set([...compiled.css.matchAll(/(--[a-z-]+)\s*:/g)].map((match) => match[1]))
     for (const token of usedTokens) assert.ok(definedTokens.has(token), `${theme.id} is missing ${token}`)
   }
-  assert.doesNotMatch(source + switcherSource + lockStyle, /#[\da-f]{3,8}\b|rgba?\(/i, 'Keep palette colors in theme files')
+  assert.doesNotMatch(source + switcherSource + lockStyle + compactStyle, /#[\da-f]{3,8}\b|rgba?\(/i, 'Keep palette colors in theme files')
 })
 
 test('interface copy uses translation keys and the theme menu renders above the player', async () => {
@@ -84,7 +88,8 @@ test('interface copy uses translation keys and the theme menu renders above the 
   const app = await readFile(new URL('../src/App.vue', import.meta.url), 'utf8')
   const player = await readFile(new URL('../src/components/VideoPlayer.vue', import.meta.url), 'utf8')
   const lockScreen = await readFile(new URL('../src/components/LockScreen.vue', import.meta.url), 'utf8')
-  const tree = await readFile(new URL('../src/components/VideoTreeNode.vue', import.meta.url), 'utf8')
+  const library = await readFile(new URL('../src/components/LibraryBrowser.vue', import.meta.url), 'utf8')
+  const tree = await readFile(new URL('../src/components/VirtualVideoList.vue', import.meta.url), 'utf8')
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8')
   const cli = await readFile(new URL('../bin/video-view.js', import.meta.url), 'utf8')
   const serverApp = await readFile(new URL('../server/app.js', import.meta.url), 'utf8')
@@ -93,7 +98,7 @@ test('interface copy uses translation keys and the theme menu renders above the 
   const serverListener = await readFile(new URL('../server/listen.js', import.meta.url), 'utf8')
 
   for (const theme of themes) assert.match(theme.label, /^[A-Za-z ]+$/)
-  for (const source of [component, app, player, lockScreen, tree, html, cli, serverApp, serverFiles, serverOptions, serverListener]) {
+  for (const source of [component, app, player, lockScreen, library, tree, html, cli, serverApp, serverFiles, serverOptions, serverListener]) {
     assert.doesNotMatch(source, /\p{Script=Han}/u, 'Keep translations centralized in the shared catalog')
   }
   assert.match(component, /<Teleport to="body">/)

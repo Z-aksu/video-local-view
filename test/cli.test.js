@@ -58,6 +58,23 @@ test('CLI startup initializes the current video directory configuration', async 
   assert.match(output, /Language: en\. Supported languages: en \(English\), zh \(中文\)/)
 })
 
+test('CLI prints LAN addresses on the chosen port without a LAN flag', async (t) => {
+  const root = await fixture(t)
+  const output = await start(t, root)
+  const port = output.match(/^Open: http:\/\/127\.0\.0\.1:(\d+)\r?$/m)?.[1]
+  assert.ok(port)
+  const ipv4 = Object.values(os.networkInterfaces()).flatMap(addresses => addresses ?? [])
+    .find(address => !address.internal && (address.family === 'IPv4' || address.family === 4))
+  if (ipv4) assert.ok(output.includes(`LAN access: http://${ipv4.address}:${port}`))
+})
+
+test('CLI does not advertise LAN access when explicitly bound to loopback', async (t) => {
+  const root = await fixture(t)
+  const output = await start(t, root, ['--host', '127.0.0.1'])
+  assert.match(output, /^Open: http:\/\/127\.0\.0\.1:\d+\r?$/m)
+  assert.doesNotMatch(output, /^LAN access:/m)
+})
+
 test('CLI --dir initializes only the selected video directory and preserves its password', async (t) => {
   const root = await fixture(t)
   const videos = path.join(root, 'videos')

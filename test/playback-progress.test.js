@@ -217,3 +217,13 @@ test('unmounting before restoration finishes preserves the previous saved positi
   video.finishSeek()
   assert.deepEqual(saves, [])
 })
+
+test('manual flush saves immediately without waiting for a pause event', () => {
+  const { video, tracker, saves } = fixture()
+  video.load()
+  video.time = 2.3
+  tracker.flush()
+  video.fire('pause')
+  assert.deepEqual(saves, [2.3])
+  tracker.destroy()
+})

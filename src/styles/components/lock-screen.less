@@ -22,7 +22,7 @@
 .lock-screen[open] { display: grid; grid-template-rows: clamp(32px, 8dvh, 65px) minmax(0, 1fr); }
 .lock-screen::backdrop { background: var(--bg); }
 .lock-screen:focus { outline: none; }
-.desk-header { display: flex; align-items: center; gap: 16px; min-height: 0; padding: 0 36px; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--panel); font: 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.desk-header { display: flex; align-items: center; gap: 16px; min-height: 0; padding: 0 36px; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--panel); font: var(--type-label)/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 .desk-brand-mark { display: grid; grid-template-columns: repeat(2, 1fr); width: 18px; height: 18px; gap: 3px; }
 .desk-brand-mark i { background: var(--accent); border-radius: 1px; }
 .desk-brand-mark i:nth-child(2) { opacity: .4; }
@@ -30,30 +30,30 @@
 .desk-main { align-self: center; min-width: 0; min-height: 0; width: min(960px, 100%); margin: 0 auto; padding: clamp(8px, 4dvh, 48px) clamp(12px, 4vw, 32px) clamp(8px, 3dvh, 28px); }
 .desk-paper { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: 0 18px 60px var(--shadow-soft); }
 .desk-clock-card { align-self: center; min-width: 0; padding: clamp(12px, 4dvh, 35px) clamp(16px, 4vw, 38px) clamp(10px, 3dvh, 20px); }
-.desk-eyebrow { color: var(--accent-muted); font: 9px var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+.desk-eyebrow { color: var(--accent-muted); font: var(--type-meta)/1.3 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
 .desk-clock { display: block; margin: clamp(6px, 1.5dvh, 10px) 0 clamp(8px, 2dvh, 12px); padding: 0; color: var(--text-strong); border: 0; background: transparent; font-family: var(--font-display); font-size: clamp(32px, min(8vw, 18dvh), 108px); font-weight: 400; font-variant-numeric: tabular-nums; letter-spacing: -.055em; line-height: 1.1; white-space: nowrap; cursor: pointer; }
 .desk-clock:disabled { cursor: default; }
 .desk-clock:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 4px; }
-.desk-date { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.desk-date { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: var(--type-secondary); line-height: 1.7; }
 .desk-date > span { flex: 0 0 24px; border-top: 2px solid var(--accent); }
 .desk-entry-slot { min-height: clamp(58px, 10dvh, 76px); max-width: 270px; padding-top: clamp(6px, 2dvh, 17px); }
 .desk-entry-form { display: flex; gap: 8px; }
-.desk-entry-form input { width: 100%; min-width: 0; height: 36px; padding: 0 10px; color: var(--text); border: 1px solid var(--line-strong); border-radius: 6px; background: var(--bg); font: 16px var(--mono); letter-spacing: .12em; }
+.desk-entry-form input { width: 100%; min-width: 0; height: 36px; padding: 0 10px; color: var(--text); border: 1px solid var(--line-strong); border-radius: 6px; background: var(--bg); font: var(--type-input)/1.4 var(--mono); letter-spacing: .12em; }
 .desk-entry-form input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .desk-entry-form button, .desk-retry { display: grid; flex-shrink: 0; min-width: 36px; min-height: 36px; place-items: center; padding: 8px; color: var(--panel); border: 0; border-radius: 6px; background: var(--accent-strong); cursor: pointer; }
 .desk-entry-form button:disabled { opacity: .45; cursor: default; }
 .desk-entry-form button:focus-visible, .desk-retry:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .desk-entry-form svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.desk-entry-error, .desk-entry-status { margin: 6px 0 0; color: var(--error-text); font-size: 11px; line-height: 1.7; }
+.desk-entry-error, .desk-entry-status { margin: 6px 0 0; color: var(--error-text); font-size: var(--type-label); line-height: 1.7; }
 .desk-entry-status { color: var(--muted); }
-.desk-retry { margin-top: 8px; padding: 8px 14px; font-size: 11px; }
+.desk-retry { margin-top: 8px; padding: 8px 14px; font-size: var(--type-secondary); }
 .desk-calendar-card { align-self: center; min-width: 0; margin: clamp(8px, 4dvh, 28px) 0; padding: 8px clamp(12px, 4vw, 38px); border-left: 1px solid var(--line); }
 .desk-calendar-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: clamp(6px, 2dvh, 22px); }
-.desk-calendar-heading strong { color: var(--text-secondary); font-family: var(--font-display); font-size: 12px; font-weight: 500; }
+.desk-calendar-heading strong { color: var(--text-secondary); font-family: var(--font-display); font-size: var(--type-body); font-weight: 500; }
 .desk-calendar-heading > span { color: var(--accent); font-size: 24px; line-height: 12px; }
 .desk-calendar-week, .desk-calendar-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); justify-items: center; column-gap: clamp(0px, 1vw, 6px); row-gap: clamp(2px, .6dvh, 6px); text-align: center; }
-.desk-calendar-week { margin-bottom: clamp(4px, 1dvh, 11px); color: var(--text-faint); font: 9px var(--mono); }
-.desk-calendar-days > span { display: grid; width: 100%; max-width: 28px; min-width: 0; height: clamp(12px, 3.5dvh, 28px); place-items: center; color: var(--text-secondary); font: 11px var(--mono); }
+.desk-calendar-week { margin-bottom: clamp(4px, 1dvh, 11px); color: var(--text-faint); font: var(--type-meta)/1.2 var(--mono); }
+.desk-calendar-days > span { display: grid; width: 100%; max-width: 28px; min-width: 0; height: clamp(12px, 3.5dvh, 28px); place-items: center; color: var(--text-secondary); font: var(--type-label)/1.1 var(--mono); }
 .desk-calendar-days > .is-today { color: var(--panel); border-radius: 5px; background: var(--accent-strong); }
 .desk-foot { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: clamp(8px, 3dvh, 26px); }
 .desk-foot > span { width: 26px; border-top: 1px solid var(--line-strong); }

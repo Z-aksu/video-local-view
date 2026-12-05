@@ -3,6 +3,7 @@ import { createHash, randomUUID, timingSafeEqual } from 'node:crypto'
 import path from 'node:path'
 
 import { buildVideoTree, countVideoFiles, resolveVideoPath } from './files.js'
+import { createAdminRouter } from './admin.js'
 import { hasLockPassword, initializeWorkspaceConfig } from './config.js'
 import { translate } from '../shared/localization.js'
 
@@ -12,7 +13,7 @@ function asyncRoute(handler) {
   }
 }
 
-export function createVideoApp({ rootDir, staticDir }) {
+export function createVideoApp({ rootDir, staticDir, adminMaxUploadBytes, adminTrustProxy }) {
   const app = express()
   const absoluteRoot = path.resolve(rootDir)
   const sessionId = randomUUID()
@@ -82,13 +83,25 @@ export function createVideoApp({ rootDir, staticDir }) {
     })
   }))
 
+  app.use('/api/admin', createAdminRouter({
+    rootDir: absoluteRoot, language: config.language,
+    maxUploadBytes: adminMaxUploadBytes, trustProxy: adminTrustProxy,
+  }))
+
   app.use('/api', (_request, response) => {
     response.status(404).json({ error: t('API route not found.') })
   })
 
   if (staticDir) {
     const absoluteStaticDir = path.resolve(staticDir)
+    app.get(/^\/admin(?:\/|\/index\.html)?$/, (_request, response) => {
+      response.setHeader('Cache-Control', 'no-store')
+      response.sendFile(path.join(absoluteStaticDir, 'admin', 'index.html'))
+    })
     app.use(express.static(absoluteStaticDir, { index: false }))
+    app.use('/admin', (_request, response) => {
+      response.status(404).json({ error: t('Page not found.') })
+    })
     app.get(/.*/, (_request, response) => {
       response.sendFile(path.join(absoluteStaticDir, 'index.html'))
     })

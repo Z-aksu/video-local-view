@@ -9,20 +9,24 @@ export const VIDEO_EXTENSIONS = new Set([
 const SKIPPED_DIRECTORIES = new Set(['node_modules', '.git'])
 const collator = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' })
 
-function createHttpError(message, statusCode) {
+export function createHttpError(message, statusCode) {
   const error = new Error(message)
   error.statusCode = statusCode
   return error
 }
 
-function isInsideRoot(rootDir, candidate) {
+export function isInsideRoot(rootDir, candidate) {
   const relative = path.relative(rootDir, candidate)
   return relative === '' || (!relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative))
 }
 
-function sortNodes(left, right) {
+export function sortNodes(left, right) {
   if (left.type !== right.type) return left.type === 'directory' ? -1 : 1
   return collator.compare(left.name, right.name)
+}
+
+export function isVisibleLibraryName(name) {
+  return !name.startsWith('.') && !SKIPPED_DIRECTORIES.has(name)
 }
 
 async function scanDirectory(absoluteDir, relativeParts = []) {
@@ -30,15 +34,13 @@ async function scanDirectory(absoluteDir, relativeParts = []) {
   const nodes = []
 
   for (const entry of entries) {
-    if (entry.isSymbolicLink() || entry.name.startsWith('.')) continue
+    if (entry.isSymbolicLink() || !isVisibleLibraryName(entry.name)) continue
 
     const nextParts = [...relativeParts, entry.name]
     const clientPath = nextParts.join('/')
     const absolutePath = path.join(absoluteDir, entry.name)
 
     if (entry.isDirectory()) {
-      if (SKIPPED_DIRECTORIES.has(entry.name)) continue
-
       let children
       try {
         children = await scanDirectory(absolutePath, nextParts)
@@ -80,7 +82,7 @@ export async function resolveVideoPath(rootDir, requestedPath) {
 
   const absoluteRoot = await realpath(path.resolve(rootDir))
   const unresolvedCandidate = path.resolve(absoluteRoot, requestedPath)
-  if (!isInsideRoot(absoluteRoot, unresolvedCandidate)) {
+  if (!isInsideRoot(absoluteRoot, unresolvedCandidate) || isInsideRoot(path.join(absoluteRoot, '.video'), unresolvedCandidate)) {
     throw createHttpError('Access to files outside the video folder is not allowed.', 403)
   }
 
@@ -94,7 +96,7 @@ export async function resolveVideoPath(rootDir, requestedPath) {
     throw error
   }
 
-  if (!isInsideRoot(absoluteRoot, candidate)) {
+  if (!isInsideRoot(absoluteRoot, candidate) || isInsideRoot(path.join(absoluteRoot, '.video'), candidate)) {
     throw createHttpError('Access to files outside the video folder is not allowed.', 403)
   }
 

@@ -80,6 +80,7 @@ export function trackPlaybackProgress(video, {
   restore()
 
   return {
+    flush,
     destroy() {
       // Flush before ArtPlayer destroys the media element and resets its time.
       flush()

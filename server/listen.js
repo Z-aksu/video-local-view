@@ -2,11 +2,12 @@ import { once } from 'node:events'
 
 const MAX_PORT = 65535
 
-export async function listenOnAvailablePort(app, { host, port, onPortInUse, retryOnConflict = true }) {
+export async function listenOnAvailablePort(app, { host, port, onPortInUse, retryOnConflict = true, requestTimeout }) {
   let candidatePort = port
 
   while (candidatePort <= MAX_PORT) {
     const server = app.listen(candidatePort, host)
+    if (requestTimeout !== undefined) server.requestTimeout = requestTimeout
 
     try {
       await once(server, 'listening')

@@ -28,11 +28,13 @@ Usage:
 Options:
   -d, --dir <directory>  Video folder (default: current directory)
   -p, --port <port>      Port to listen on (default: first available port from 31221)
-      --host <address>   Address to listen on (default: 127.0.0.1, local access only)
-      --lan              Allow access from other devices on the local network
+      --host <address>   Address to listen on (default: 0.0.0.0; use 127.0.0.1 for local only)
+      --lan              Listen on all IPv4 interfaces (same as the default)
       --no-open          Do not open a browser on startup
   -h, --help             Show this help
   -v, --version          Show the version
+
+Open /admin/ on the server to manage videos.
 
 Video files in the specified folder and its subfolders are scanned recursively. Use quotes for paths containing spaces.
 
@@ -56,12 +58,24 @@ function lanHosts() {
 
 async function ensureClientBuild() {
   try {
-    await access(path.join(staticDir, 'index.html'))
+    await Promise.all([
+      access(path.join(staticDir, 'index.html')),
+      access(path.join(staticDir, 'admin', 'index.html')),
+    ])
   } catch {
     const error = new Error('Built client files were not found. Run npm run build in the project directory first.')
     error.code = 'CLIENT_BUILD_MISSING'
     throw error
   }
+}
+
+function adminOptions(env) {
+  const limit = env.VIDEO_VIEW_ADMIN_MAX_UPLOAD_MB
+  const adminMaxUploadBytes = limit === undefined ? undefined : Number(limit) * 1024 ** 2
+  if (limit !== undefined && (!/^\d+$/.test(limit) || !Number.isSafeInteger(adminMaxUploadBytes) || adminMaxUploadBytes <= 0)) {
+    throw new Error('VIDEO_VIEW_ADMIN_MAX_UPLOAD_MB must be a positive whole number in MiB.')
+  }
+  return { adminMaxUploadBytes, adminTrustProxy: env.VIDEO_VIEW_ADMIN_TRUST_PROXY === '1' }
 }
 
 async function resolveRootDirectory(directory) {
@@ -96,11 +110,13 @@ export async function main(args = process.argv.slice(2)) {
   const rootDir = await resolveRootDirectory(options.directory)
   await ensureClientBuild()
 
-  const app = createVideoApp({ rootDir, staticDir })
+  const management = adminOptions(process.env)
+  const app = createVideoApp({ rootDir, staticDir, ...management })
   const { server, port } = await listenOnAvailablePort(app, {
     host: options.host,
     port: options.port,
     retryOnConflict: !options.portSpecified,
+    requestTimeout: 2 * 60 * 60 * 1000,
     onPortInUse: (occupiedPort, nextPort) => console.warn(`Port ${occupiedPort} is in use. Trying ${nextPort}.`),
   })
   const url = `http://${browserHost(options.host)}:${port}`
@@ -110,6 +126,7 @@ export async function main(args = process.argv.slice(2)) {
   console.log(`Config: ${path.join(rootDir, '.video', 'config.json')}`)
   console.log(`Language: ${app.locals.language}. Supported languages: ${LANGUAGE_HELP}.`)
   console.log(`Open: ${url}`)
+  console.log(`Manage: ${url}/admin/`)
   if (options.host === '0.0.0.0' || options.host === '::') {
     for (const host of lanHosts()) console.log(`LAN access: http://${host}:${port}`)
   }
