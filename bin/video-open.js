@@ -20,10 +20,10 @@ const packageRoot = fileURLToPath(new URL('..', import.meta.url))
 const staticDir = path.join(packageRoot, 'dist')
 
 const HELP_TEXT = `
-Video Local View
+Video Open
 
 Usage:
-  video-view [options]
+  video-open [options]
 
 Options:
   -d, --dir <directory>  Video folder (default: current directory)
@@ -39,9 +39,9 @@ Open /admin/ on the server to manage videos.
 Video files in the specified folder and its subfolders are scanned recursively. Use quotes for paths containing spaces.
 
 Examples:
-  video-view
-  video-view --dir "D:\\Videos"
-  video-view -d .\\lessons --port 4300 --no-open
+  video-open
+  video-open --dir "D:\\Videos"
+  video-open -d .\\lessons --port 4300 --no-open
 `.trim()
 
 function browserHost(host) {
@@ -121,7 +121,7 @@ export async function main(args = process.argv.slice(2)) {
   })
   const url = `http://${browserHost(options.host)}:${port}`
 
-  console.log('Video Local View is running')
+  console.log('Video Open is running')
   console.log(`Folder: ${rootDir}`)
   console.log(`Config: ${path.join(rootDir, '.video', 'config.json')}`)
   console.log(`Language: ${app.locals.language}. Supported languages: ${LANGUAGE_HELP}.`)

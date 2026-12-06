@@ -33,7 +33,7 @@ const passwordRequired = ref(false)
 const unlockPending = ref(false)
 const unlockError = ref('')
 const screenBlocked = computed(() => !configReady.value || screenLocked.value)
-const DEFAULT_DOCUMENT_TITLE = 'Video Local View'
+const DEFAULT_DOCUMENT_TITLE = 'Video Open'
 let blurLock = null
 
 watch([screenBlocked, language], ([blocked, currentLanguage]) => {

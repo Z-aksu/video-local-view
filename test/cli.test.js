@@ -7,7 +7,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
-const entrypoint = fileURLToPath(new URL('../bin/video-view.js', import.meta.url))
+const entrypoint = fileURLToPath(new URL('../bin/video-open.js', import.meta.url))
 const children = new WeakMap()
 
 async function fixture(t) {
@@ -107,7 +107,7 @@ test('CLI refuses unsupported language before opening a port and lists allowed v
     assert.match(error.message, /CLI exited \(1\)/)
     assert.match(error.message, /Unsupported language "fr"/)
     assert.match(error.message, /en \(English\), zh \(中文\)/)
-    assert.doesNotMatch(error.message, /Video Local View is running/)
+    assert.doesNotMatch(error.message, /Video Open is running/)
     return true
   })
   assert.equal(await readFile(configPath, 'utf8'), contents)

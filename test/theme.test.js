@@ -91,7 +91,7 @@ test('interface copy uses translation keys and the theme menu renders above the 
   const library = await readFile(new URL('../src/components/LibraryBrowser.vue', import.meta.url), 'utf8')
   const tree = await readFile(new URL('../src/components/VirtualVideoList.vue', import.meta.url), 'utf8')
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8')
-  const cli = await readFile(new URL('../bin/video-view.js', import.meta.url), 'utf8')
+  const cli = await readFile(new URL('../bin/video-open.js', import.meta.url), 'utf8')
   const serverApp = await readFile(new URL('../server/app.js', import.meta.url), 'utf8')
   const serverFiles = await readFile(new URL('../server/files.js', import.meta.url), 'utf8')
   const serverOptions = await readFile(new URL('../server/options.js', import.meta.url), 'utf8')

@@ -1,6 +1,6 @@
-# Video Local View
+# Video Open
 
-一个本地视频目录浏览器。安装后可在任意目录运行 `video-view`，递归查看视频文件，并在浏览器内用单个播放器切换播放。视频由本机 Express 服务按需流式读取，不会先把整个文件加载到服务器内存；刷新页面可恢复当前视频的播放位置，仍需手动点击播放。
+一个本地视频目录浏览器。安装后可在任意目录运行 `video-open`，递归查看视频文件，并在浏览器内用单个播放器切换播放。视频由本机 Express 服务按需流式读取，不会先把整个文件加载到服务器内存；刷新页面可恢复当前视频的播放位置，仍需手动点击播放。
 
 ## 环境要求
 
@@ -9,7 +9,13 @@
 
 ## 安装为全局命令
 
-在本项目目录执行：
+从 npm 全局安装：
+
+```powershell
+npm install -g '@aksu/video-open'
+```
+
+如果从源码试用，可改为在项目目录中执行：
 
 ```powershell
 npm install
@@ -21,7 +27,7 @@ npm link
 
 ```powershell
 cd "D:\视频资料"
-video-view
+video-open
 ```
 
 浏览器会自动打开本地页面。默认允许局域网访问，不需要传 `--lan`；同一局域网的手机打开终端显示的 `LAN access:` 地址即可。按 `Ctrl+C` 可停止服务。
@@ -29,18 +35,17 @@ video-view
 也可以指定另一个目录：
 
 ```powershell
-video-view --dir "D:\课程视频"
-video-view -d .\lessons --no-open
+video-open --dir "D:\课程视频"
+video-open -d .\lessons --no-open
 ```
 
-路径可使用绝对路径或相对于命令当前目录的路径；含空格时请加引号。运行 `video-view --help` 查看全部参数。
+路径可使用绝对路径或相对于命令当前目录的路径；含空格时请加引号。运行 `video-open --help` 查看全部参数。
 
 ## 使用 PM2 后台运行
 
 在项目根目录安装依赖并构建前端。如果尚未安装 PM2，先执行 `npm install -g pm2`。
 
 ```powershell
-Set-Location D:\video-local-view
 npm ci
 npm run build
 ```
@@ -52,8 +57,8 @@ const path = require("node:path")
 
 module.exports = {
   apps: [{
-    name: "video-local-view",
-    script: path.join(__dirname, "bin/video-view.js"),
+    name: "video-open",
+    script: path.join(__dirname, "bin/video-open.js"),
     cwd: "D:/macbit-store/本地视频",
     args: ["--no-open"],
   }],
@@ -62,20 +67,20 @@ module.exports = {
 
 `--no-open` 避免后台启动或重启时自动打开浏览器。默认同时支持本机和局域网访问，从 `31221` 端口开始尝试，实际地址以日志中的 `Open:` 和 `LAN access:` 为准。如需仅本机访问，将 `args` 改为 `["--no-open", "--host", "127.0.0.1"]`。
 
-如果之前直接用脚本启动了同名 PM2 进程，先执行 `pm2 delete video-local-view` 移除旧进程，再从项目根目录按配置启动：
+如果 PM2 仍在管理改名前的进程，先执行 `pm2 delete video-local-view`，再从新项目根目录按配置启动：
 
 ```powershell
 pm2 start ecosystem.config.cjs
 pm2 list
-pm2 logs video-local-view
+pm2 logs video-open
 ```
 
 日常管理命令：
 
 ```powershell
 pm2 restart ecosystem.config.cjs
-pm2 stop video-local-view
-pm2 delete video-local-view
+pm2 stop video-open
+pm2 delete video-open
 ```
 
 如果修改了 `script` 或 `cwd`，先删除旧进程再按配置启动，让 PM2 重新解析入口和工作目录。
@@ -144,7 +149,7 @@ pm2 delete video-local-view
 - 播放位置每 5 秒最多保存一次，暂停、拖动进度、离开页面及卸载播放器时补存；播放结束后重置为开头。切换到其他视频会从头开始，只记住当前选中视频的位置。
 - 播放页的浏览器存储仅用于主题偏好、左侧栏收起状态、当前服务运行期间已选视频和播放位置。浏览器存储不可用时仍可正常使用，但无法记住状态。
 
-默认监听 `0.0.0.0`，相当于 `video-view --lan`。只在可信网络使用：同一局域网内的设备可以访问所选目录的视频，失焦锁屏不是访问认证。如需仅本机访问，运行 `video-view --host 127.0.0.1`。
+默认监听 `0.0.0.0`，相当于 `video-open --lan`。只在可信网络使用：同一局域网内的设备可以访问所选目录的视频，失焦锁屏不是访问认证。如需仅本机访问，运行 `video-open --host 127.0.0.1`。
 
 ## 开发与验证
 
@@ -190,4 +195,15 @@ npm start -- --dir "D:\视频资料" --no-open --port 31221
 npm run dev
 ```
 
-Vite 会把 `/api` 请求代理到 `127.0.0.1:31221`。开发时可分别访问 `/` 和 `/admin/`，正式运行时由 `video-view` 提供构建后的两个页面和本地 API。
+Vite 会把 `/api` 请求代理到 `127.0.0.1:31221`。开发时可分别访问 `/` 和 `/admin/`，正式运行时由 `video-open` 提供构建后的两个页面和本地 API。
+
+## 发布到 npm
+
+确认登录的 npm 账户拥有 `@aksu` 发布权限，然后在源码仓库根目录运行：
+
+```sh
+npm pack --dry-run
+npm publish --access public
+```
+
+打包会先构建前端；发布配置指向 npm 官方 registry。

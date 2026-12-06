@@ -1,11 +1,11 @@
 {
-  "name": "video-local-view",
+  "name": "@aksu/video-open",
   "version": "1.0.0",
   "description": "Browse and play local videos from the command line.",
   "license": "MIT",
   "type": "module",
   "bin": {
-    "video-view": "./bin/video-view.js"
+    "video-open": "./bin/video-open.js"
   },
   "engines": {
     "node": ">=18"
@@ -21,7 +21,7 @@
     "dev": "vite",
     "build": "vite build",
     "test": "node --test",
-    "start": "node ./bin/video-view.js",
+    "start": "node ./bin/video-open.js",
     "prepack": "npm run build"
   },
   "dependencies": {
@@ -34,5 +34,9 @@
     "less": "^4.9.1",
     "vite": "^6.1.0",
     "vue": "^3.5.13"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }
